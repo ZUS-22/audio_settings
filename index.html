@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volume Configuration - Sanas Portal V3</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            background: #f5f5f5;
+            color: #1a1a1a;
+            font-size: 14px;
+            line-height: 1.5;
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* ========== TOP BAR ========== */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 48px;
+            padding: 0 16px;
+            background: #fff;
+            border-bottom: 1px solid #e5e5e5;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+        }
+
+        .top-bar-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hamburger {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        .hamburger span {
+            display: block;
+            width: 16px;
+            height: 1.5px;
+            background: #525252;
+        }
+
+        .sanas-logo {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+            text-decoration: none;
+        }
+
+        .sanas-logo svg { width: 22px; height: 22px; }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: 16px;
+            font-size: 13px;
+            color: #525252;
+        }
+
+        .breadcrumb a { color: #525252; text-decoration: none; }
+        .breadcrumb a:hover { color: #1a1a1a; }
+        .breadcrumb .separator { color: #a3a3a3; font-size: 11px; }
+        .breadcrumb .current { display: flex; align-items: center; gap: 4px; }
+        .breadcrumb .dropdown-arrow { font-size: 10px; color: #a3a3a3; }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .notification-bell { width: 20px; height: 20px; color: #525252; cursor: pointer; }
+
+        .user-avatar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #525252;
+        }
+
+        .avatar-circle {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #e8d5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: #7c3aed;
+        }
+
+        /* ========== MAIN LAYOUT ========== */
+        .main-layout {
+            display: flex;
+            height: calc(100vh - 48px);
+            margin-top: 48px;
+        }
+
+        /* ========== GROUP SIDEBAR ========== */
+        .group-sidebar {
+            width: 180px;
+            min-width: 180px;
+            background: #fff;
+            border-right: 1px solid #e5e5e5;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .group-search { padding: 12px 12px 8px; }
+
+        .group-search input {
+            width: 100%;
+            padding: 6px 10px 6px 28px;
+            font-size: 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            background: #fff;
+            color: #1a1a1a;
+            outline: none;
+            background-image: url("data:image/svg+xml,%3Csvg width='14' height='14' viewBox='0 0 24 24' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='11' cy='11' r='7' stroke='%23a3a3a3' stroke-width='2'/%3E%3Cpath d='M16 16L20 20' stroke='%23a3a3a3' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: 8px center;
+        }
+
+        .group-search input:focus { border-color: #a3a3a3; }
+
+        .group-account { padding: 10px 12px; border-bottom: 1px solid #f0f0f0; }
+        .group-account-name { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+        .group-account-id { font-size: 11px; color: #a3a3a3; }
+
+        .group-tree { padding: 4px 0; flex: 1; overflow-y: auto; }
+
+        .group-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 12px;
+            font-size: 12px;
+            color: #525252;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .group-item:hover { background: #f5f5f5; }
+        .group-item.active { background: #f0f0f0; color: #1a1a1a; font-weight: 500; }
+        .group-item.indent-1 { padding-left: 24px; }
+        .group-item.indent-2 { padding-left: 36px; }
+        .group-item .chevron { font-size: 10px; color: #a3a3a3; }
+        .group-item .folder-icon { margin-right: 6px; font-size: 13px; color: #a3a3a3; }
+
+        .group-item-left {
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .tree-section-label { padding: 8px 12px 4px; font-size: 11px; color: #a3a3a3; cursor: pointer; }
+
+        /* ========== CONTENT AREA ========== */
+        .content-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .gradient-banner {
+            height: 48px;
+            background: linear-gradient(135deg, #10b981 0%, #34d399 30%, #6ee7b7 50%, #a7f3d0 70%, #d1fae5 85%, #f0fdf4 100%);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .top-nav {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: #fff;
+            border-radius: 24px;
+            padding: 4px 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .top-nav a {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            font-size: 13px;
+            color: #525252;
+            text-decoration: none;
+            border-radius: 20px;
+            transition: all 0.15s;
+        }
+
+        .top-nav a:hover { background: #f5f5f5; }
+        .top-nav a.active { background: #f5f5f5; color: #1a1a1a; font-weight: 500; }
+        .top-nav a svg { width: 16px; height: 16px; }
+
+        .sanas-help-badge {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #10b981;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 500;
+            padding: 4px 10px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+
+        /* Settings layout */
+        .settings-layout {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .settings-header { padding: 20px 24px 0; background: #fff; }
+
+        .settings-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 16px;
+        }
+
+        .settings-tabs {
+            display: flex;
+            gap: 0;
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+        .settings-tab {
+            padding: 10px 16px;
+            font-size: 13px;
+            color: #737373;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.15s;
+            text-decoration: none;
+        }
+
+        .settings-tab:hover { color: #525252; }
+        .settings-tab.active { color: #3b82f6; border-bottom-color: #3b82f6; font-weight: 500; }
+
+        .settings-body { flex: 1; display: flex; overflow: hidden; }
+
+        /* ========== SETTINGS NAV SIDEBAR ========== */
+        .settings-nav {
+            width: 190px;
+            min-width: 190px;
+            background: #fff;
+            border-right: 1px solid #e5e5e5;
+            padding: 16px 0;
+            overflow-y: auto;
+        }
+
+        .nav-category { margin-bottom: 8px; }
+
+        .nav-category-label {
+            padding: 6px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .nav-category-label .info-icon-small {
+            width: 14px;
+            height: 14px;
+            border: 1px solid #d4d4d4;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            color: #a3a3a3;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            display: block;
+            padding: 5px 16px 5px 24px;
+            font-size: 13px;
+            color: #525252;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .nav-item:hover { color: #1a1a1a; background: #fafafa; }
+
+        .nav-item.active {
+            color: #1a1a1a;
+            font-weight: 500;
+            background: #f0f0f0;
+            border-radius: 4px;
+            margin: 0 8px;
+            padding-left: 16px;
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px 32px;
+            background: #f5f5f5;
+        }
+
+        .products-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: #a3a3a3;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+        }
+
+        .content-card {
+            background: #fff;
+            border-radius: 8px;
+            padding: 28px 32px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+            border: 1px solid #e5e5e5;
+        }
+
+        .content-card + .content-card { margin-top: 16px; }
+
+        /* ========== SHARED STYLES ========== */
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title-icon {
+            width: 22px;
+            height: 22px;
+            color: #525252;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: #737373;
+            margin-bottom: 20px;
+        }
+
+        .section-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #525252;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .se-divider {
+            border: none;
+            border-top: 1px solid #e5e5e5;
+            margin: 20px 0;
+        }
+
+        /* Mode cards */
+        .mode-cards {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .mode-card {
+            flex: 1;
+            padding: 14px 16px;
+            border: 2px solid #e5e5e5;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #fff;
+            transition: all 0.15s;
+        }
+
+        .mode-card:hover { border-color: #a3a3a3; }
+
+        .mode-card.selected {
+            border-color: #1a1a1a;
+            background: #fafafa;
+        }
+
+        .mode-card-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .radio-circle {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 2px solid #d4d4d4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: border-color 0.15s;
+        }
+
+        .mode-card.selected .radio-circle { border-color: #1a1a1a; }
+
+        .radio-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: transparent;
+            transition: background 0.15s;
+        }
+
+        .mode-card.selected .radio-dot { background: #1a1a1a; }
+
+        .mode-card-icon {
+            width: 16px;
+            height: 16px;
+            color: #737373;
+            flex-shrink: 0;
+        }
+
+        .mode-card.selected .mode-card-icon { color: #1a1a1a; }
+
+        .mode-card-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        .mode-card-desc {
+            font-size: 12px;
+            color: #737373;
+            line-height: 1.5;
+        }
+
+        /* Toggle switch */
+        .toggle-switch {
+            position: relative;
+            width: 38px;
+            min-width: 38px;
+            height: 20px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #d4d4d4;
+            transition: 0.25s;
+            border-radius: 20px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 14px;
+            width: 14px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: 0.25s;
+            border-radius: 50%;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        .toggle-switch input:checked + .toggle-slider {
+            background-color: #1a1a1a;
+        }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(18px);
+        }
+
+        /* Mute row */
+        .mute-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .mute-label {
+            font-size: 13px;
+            color: #525252;
+        }
+
+        .mute-desc {
+            font-size: 11px;
+            color: #a3a3a3;
+            margin-left: 48px;
+            margin-top: 2px;
+        }
+
+        /* AVO section — mic only */
+        .avo-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            background: #fafafa;
+            border: 1px solid #f0f0f0;
+            border-radius: 6px;
+            margin-bottom: 16px;
+            transition: opacity 0.2s;
+        }
+
+        .avo-row.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+
+        .avo-row .toggle-switch {
+            margin-top: 1px;
+        }
+
+        .avo-label-group { flex: 1; }
+
+        .avo-label {
+            font-size: 12px;
+            font-weight: 500;
+            color: #1a1a1a;
+        }
+
+        .avo-desc {
+            font-size: 11px;
+            color: #737373;
+            margin-top: 2px;
+            line-height: 1.5;
+        }
+
+        .avo-note {
+            font-size: 11px;
+            margin-top: 4px;
+            line-height: 1.4;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .avo-note.warning { color: #92400e; }
+        .avo-note.info { color: #1e40af; }
+        .avo-note.success { color: #065f46; }
+
+        .avo-note svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+        /* Lock config */
+        .lock-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .lock-label {
+            font-size: 13px;
+            color: #525252;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Tooltip */
+        .tooltip-wrapper {
+            position: relative;
+            display: inline-flex;
+        }
+
+        .tooltip-wrapper:hover .tooltip-text { display: block; }
+
+        .tooltip-text {
+            display: none;
+            position: absolute;
+            bottom: calc(100% + 6px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1a1a1a;
+            color: #fff;
+            font-size: 11px;
+            padding: 6px 10px;
+            border-radius: 4px;
+            white-space: nowrap;
+            z-index: 10;
+            font-weight: 400;
+        }
+
+        .tooltip-text::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 4px solid transparent;
+            border-top-color: #1a1a1a;
+        }
+
+        .info-icon {
+            width: 14px;
+            height: 14px;
+            border: 1px solid #d4d4d4;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 9px;
+            color: #a3a3a3;
+            font-weight: 600;
+            cursor: help;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="top-bar-left">
+            <div class="hamburger"><span></span><span></span><span></span></div>
+            <a class="sanas-logo" href="#">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 8c0-2 1-4 4-4s4 2 4 4-2 3-4 4c-3 1-4 2-4 4s1 4 4 4 4-2 4-4" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round"/><path d="M14 8c0-2 1-4 4-4s4 2 4 4-2 3-4 4c-3 1-4 2-4 4s1 4 4 4 4-2 4-4" stroke="#1a1a1a" stroke-width="2.5" stroke-linecap="round"/></svg>
+                sanas
+            </a>
+            <div class="breadcrumb">
+                <span class="separator">›</span>
+                <a href="#">Sanas</a>
+                <span class="separator">›</span>
+                <a href="#">Direct CX</a>
+                <span class="separator">›</span>
+                <span class="current">Atlantic Quantu... <span class="dropdown-arrow">▾</span></span>
+            </div>
+        </div>
+        <div class="top-bar-right">
+            <svg class="notification-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+            <div class="user-avatar">
+                <div class="avatar-circle">Z</div>
+                <span>Zupudi.uday@sa...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN LAYOUT -->
+    <div class="main-layout">
+
+        <!-- GROUP SIDEBAR -->
+        <div class="group-sidebar">
+            <div class="group-search">
+                <input type="text" placeholder="Search Groups...">
+            </div>
+            <div class="group-account">
+                <div class="group-account-name">Sanas</div>
+                <div class="group-account-id">Account ID: SANAS</div>
+            </div>
+            <div class="group-tree">
+                <div class="group-item">
+                    <span class="group-item-left"><span class="folder-icon">📁</span> Direct CX</span>
+                    <span class="chevron">›</span>
+                </div>
+                <div class="group-item indent-1">
+                    <span class="group-item-left"><span class="folder-icon">📁</span> ADM Value</span>
+                    <span class="chevron">›</span>
+                </div>
+                <div class="group-item indent-1">
+                    <span class="group-item-left"><span class="folder-icon">📁</span> All Accounts</span>
+                    <span class="chevron">›</span>
+                </div>
+                <div class="group-item indent-1 active">
+                    <span class="group-item-left"><span class="folder-icon">📁</span> Atlantic Quantu...</span>
+                    <span class="chevron">›</span>
+                </div>
+                <div class="group-item indent-2">
+                    <span class="group-item-left"><span class="folder-icon">📁</span> Bread Financial</span>
+                    <span class="chevron">›</span>
+                </div>
+                <div class="tree-section-label">⌄ See more</div>
+                <div class="group-item">
+                    <span class="group-item-left"><span class="folder-icon">📁</span> Self Serve</span>
+                    <span class="chevron">›</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTENT AREA -->
+        <div class="content-area">
+
+            <!-- Green gradient banner with nav -->
+            <div class="gradient-banner">
+                <div class="top-nav">
+                    <a href="#">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+                        Home
+                    </a>
+                    <a href="#">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+                        Groups & Users
+                    </a>
+                    <a href="#">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                        Reports
+                    </a>
+                    <a href="#" class="active">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+                        Settings
+                    </a>
+                </div>
+                <div class="sanas-help-badge">Sanas Help <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3"/></svg></div>
+            </div>
+
+            <!-- Settings layout -->
+            <div class="settings-layout">
+                <div class="settings-header">
+                    <h1 class="settings-title">Settings</h1>
+                    <div class="settings-tabs">
+                        <a class="settings-tab" href="#">Feature Management</a>
+                        <a class="settings-tab active" href="#">Configuration</a>
+                    </div>
+                </div>
+
+                <div class="settings-body">
+                    <!-- Settings nav sidebar -->
+                    <div class="settings-nav">
+                        <div class="nav-category">
+                            <div class="nav-category-label">Account Details <span class="info-icon-small">i</span></div>
+                            <a class="nav-item" href="#">Account Information</a>
+                            <a class="nav-item" href="#">Subscriptions</a>
+                        </div>
+                        <div class="nav-category">
+                            <div class="nav-category-label">Products <span class="info-icon-small">i</span></div>
+                            <a class="nav-item" href="#">Accent Translation</a>
+                            <a class="nav-item" href="#">Noise Cancellation</a>
+                            <a class="nav-item" href="#">Speech Enhancement</a>
+                        </div>
+                        <div class="nav-category">
+                            <div class="nav-category-label">Desktop Application <span class="info-icon-small">i</span></div>
+                            <a class="nav-item" href="#">Application Version</a>
+                            <a class="nav-item active" href="#">Audio Settings</a>
+                            <a class="nav-item" href="#">Experimental Features</a>
+                            <a class="nav-item" href="#">Download Preferences</a>
+                        </div>
+                        <div class="nav-category">
+                            <div class="nav-category-label">Authentication <span class="info-icon-small">i</span></div>
+                            <a class="nav-item" href="#">SSO Settings</a>
+                        </div>
+                    </div>
+
+                    <!-- Main content -->
+                    <div class="main-content">
+                        <div class="products-label">DESKTOP APPLICATION</div>
+
+                        <!-- ============================== -->
+                        <!-- SPEAKER VOLUME CARD            -->
+                        <!-- ============================== -->
+                        <div class="content-card">
+                            <div class="card-title">
+                                <svg class="card-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg>
+                                Speaker Volume
+                            </div>
+                            <div class="card-subtitle">Control how application users adjust the Sanas speaker (output) volume on their devices.</div>
+
+                            <div class="section-label">Volume Control Mode</div>
+
+                            <!-- Speaker mode cards -->
+                            <div class="mode-cards" id="spk-mode-cards">
+                                <div class="mode-card selected" data-mode="locked" onclick="selectSpkMode('locked')">
+                                    <div class="mode-card-header">
+                                        <div class="radio-circle"><div class="radio-dot"></div></div>
+                                        <svg class="mode-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                                        <div class="mode-card-title">Locked</div>
+                                    </div>
+                                    <div class="mode-card-desc">Application users cannot adjust the speaker volume. It stays at the level you set.</div>
+                                </div>
+
+                                <div class="mode-card" data-mode="unlocked" onclick="selectSpkMode('unlocked')">
+                                    <div class="mode-card-header">
+                                        <div class="radio-circle"><div class="radio-dot"></div></div>
+                                        <svg class="mode-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 019.9-1"/></svg>
+                                        <div class="mode-card-title">Unlocked</div>
+                                    </div>
+                                    <div class="mode-card-desc">Application users can adjust the Sanas speaker and headset speaker volumes independently.</div>
+                                </div>
+
+                                <div class="mode-card" data-mode="follow" onclick="selectSpkMode('follow')">
+                                    <div class="mode-card-header">
+                                        <div class="radio-circle"><div class="radio-dot"></div></div>
+                                        <svg class="mode-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+                                        <div class="mode-card-title">Follow Headset</div>
+                                    </div>
+                                    <div class="mode-card-desc">Sanas speaker volume automatically matches the headset speaker volume. No separate adjustment needed.</div>
+                                </div>
+                            </div>
+
+                            <hr class="se-divider">
+
+                            <!-- Speaker mute -->
+                            <div class="section-label">Mute Control</div>
+                            <div class="mute-row">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="spk-mute-toggle" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <span class="mute-label">Allow application users to mute speaker</span>
+                            </div>
+                            <div class="mute-desc">When disabled, the speaker mute button is hidden from the desktop application. Note: this only controls the Sanas software mute — hardware headset mute is not affected.</div>
+
+                            <hr class="se-divider">
+
+                            <!-- Lock config -->
+                            <div class="lock-row">
+                                <label class="toggle-switch">
+                                    <input type="checkbox">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <span class="lock-label">
+                                    Lock Configuration
+                                    <span class="tooltip-wrapper">
+                                        <span class="info-icon">i</span>
+                                        <span class="tooltip-text">All groups below will inherit these exact speaker volume settings and cannot override them.</span>
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- ============================== -->
+                        <!-- MICROPHONE VOLUME CARD         -->
+                        <!-- ============================== -->
+                        <div class="content-card">
+                            <div class="card-title">
+                                <svg class="card-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/><path d="M19 10v2a7 7 0 01-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+                                Microphone Volume
+                            </div>
+                            <div class="card-subtitle">Control how application users adjust the Sanas Sanas Microphone volume relative to their physical headset microphone.</div>
+
+                            <div class="section-label">Volume Control Mode</div>
+
+                            <!-- Mic mode cards -->
+                            <div class="mode-cards" id="mic-mode-cards">
+                                <div class="mode-card selected" data-mode="locked" onclick="selectMicMode('locked')">
+                                    <div class="mode-card-header">
+                                        <div class="radio-circle"><div class="radio-dot"></div></div>
+                                        <svg class="mode-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                                        <div class="mode-card-title">Locked</div>
+                                    </div>
+                                    <div class="mode-card-desc">Application users cannot adjust the microphone volume. It stays at the level you set.</div>
+                                </div>
+
+                                <div class="mode-card" data-mode="unlocked" onclick="selectMicMode('unlocked')">
+                                    <div class="mode-card-header">
+                                        <div class="radio-circle"><div class="radio-dot"></div></div>
+                                        <svg class="mode-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 019.9-1"/></svg>
+                                        <div class="mode-card-title">Unlocked</div>
+                                    </div>
+                                    <div class="mode-card-desc">Application users can adjust the Sanas Sanas Microphone and headset microphone volumes independently.</div>
+                                </div>
+
+                                <div class="mode-card" data-mode="follow" onclick="selectMicMode('follow')">
+                                    <div class="mode-card-header">
+                                        <div class="radio-circle"><div class="radio-dot"></div></div>
+                                        <svg class="mode-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+                                        <div class="mode-card-title">Follow Headset</div>
+                                    </div>
+                                    <div class="mode-card-desc">Sanas Sanas Microphone volume automatically matches the headset microphone volume. No separate adjustment needed.</div>
+                                </div>
+                            </div>
+
+                            <!-- AVO — only for microphone, changes based on mode -->
+                            <!-- In Locked mode: hidden with explanation. In Unlocked/Follow: toggle visible -->
+                            <div id="mic-avo-section">
+                                <div id="mic-avo-unavailable" style="display: block; font-size: 12px; color: #737373; background: #fafafa; border: 1px solid #f0f0f0; border-radius: 6px; padding: 12px 14px; margin-bottom: 16px; line-height: 1.5;">
+                                    <span style="font-weight: 500; color: #525252;">Automatic Volume Optimization (AVO)</span> is not available when volume is locked — the volume cannot be adjusted. Switch to <strong>Unlocked</strong> or <strong>Follow Headset</strong> to enable AVO.
+                                </div>
+                                <div class="avo-row" id="mic-avo-row" style="display: none;">
+                                    <label class="toggle-switch">
+                                        <input type="checkbox" id="mic-avo-toggle">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                    <div class="avo-label-group">
+                                        <div class="avo-label">Automatic Volume Optimization (AVO)</div>
+                                        <div class="avo-desc" id="avo-desc">Automatically adjusts the microphone volume to maintain consistent audio for customers.</div>
+                                        <div class="avo-note info" id="avo-note" style="display: none;">
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                                            <span></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <hr class="se-divider">
+
+                            <!-- Mic mute -->
+                            <div class="section-label">Mute Control</div>
+                            <div class="mute-row">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="mic-mute-toggle" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <span class="mute-label">Allow application users to mute microphone</span>
+                            </div>
+                            <div class="mute-desc">When disabled, the microphone mute button is hidden from the desktop application. Note: this only controls the Sanas software mute — hardware headset mute is not affected.</div>
+
+                            <hr class="se-divider">
+
+                            <!-- Lock config -->
+                            <div class="lock-row">
+                                <label class="toggle-switch">
+                                    <input type="checkbox">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <span class="lock-label">
+                                    Lock Configuration
+                                    <span class="tooltip-wrapper">
+                                        <span class="info-icon">i</span>
+                                        <span class="tooltip-text">All groups below will inherit these exact microphone volume settings and cannot override them.</span>
+                                    </span>
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---- Speaker mode selection ----
+        function selectSpkMode(mode) {
+            const cards = document.querySelectorAll('#spk-mode-cards .mode-card');
+            cards.forEach(card => {
+                card.classList.toggle('selected', card.dataset.mode === mode);
+            });
+        }
+
+        // ---- Microphone mode selection ----
+        function selectMicMode(mode) {
+            const cards = document.querySelectorAll('#mic-mode-cards .mode-card');
+            cards.forEach(card => {
+                card.classList.toggle('selected', card.dataset.mode === mode);
+            });
+
+            const avoRow = document.getElementById('mic-avo-row');
+            const avoUnavailable = document.getElementById('mic-avo-unavailable');
+            const avoNote = document.getElementById('avo-note');
+            const avoDesc = document.getElementById('avo-desc');
+            const avoToggle = document.getElementById('mic-avo-toggle');
+
+            if (mode === 'locked') {
+                // Hide AVO toggle entirely, show explanation message
+                avoRow.style.display = 'none';
+                avoUnavailable.style.display = 'block';
+                avoToggle.checked = false;
+                avoNote.style.display = 'none';
+            } else if (mode === 'unlocked') {
+                // Show AVO toggle with info note
+                avoRow.style.display = 'flex';
+                avoUnavailable.style.display = 'none';
+                avoDesc.textContent = 'Automatically adjusts the microphone volume to maintain consistent audio for customers.';
+                avoNote.style.display = 'flex';
+                avoNote.className = 'avo-note info';
+                avoNote.querySelector('span').textContent = 'When enabled, AVO will automatically optimize microphone volume based on the speaker output level.';
+                avoNote.querySelector('svg').innerHTML = '<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>';
+            } else if (mode === 'follow') {
+                // Show AVO toggle with success note
+                avoRow.style.display = 'flex';
+                avoUnavailable.style.display = 'none';
+                avoDesc.textContent = 'Automatically adjusts the microphone volume to maintain consistent audio for customers.';
+                avoNote.style.display = 'flex';
+                avoNote.className = 'avo-note success';
+                avoNote.querySelector('span').textContent = 'AVO works alongside headset controls to keep microphone levels consistent for customers.';
+                avoNote.querySelector('svg').innerHTML = '<path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>';
+            }
+        }
+
+        // Initialize
+        selectMicMode('locked');
+    </script>
+</body>
+</html>
